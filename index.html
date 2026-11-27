@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f8fb">
 <meta name="description" content="빼고또 — 내가 산 번호는 QR·텍스트로 싹 빼고, 오늘의 기운은 가득 담은 5게임!">
-<meta name="application-version" content="1.5.0">
+<meta name="application-version" content="1.5.1">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="빼고또">
 <meta property="og:locale" content="ko_KR">
@@ -454,6 +454,10 @@ a{color:var(--blue)}
   color: #5035d6;
   background: var(--violet-soft);
 }
+.text-preview-stat.lucky{
+  color: #0b8058;
+  background: var(--fortune-soft);
+}
 .text-preview-stat.warn{
   color: #a5433f;
   background: #fff0ee;
@@ -591,6 +595,16 @@ a{color:var(--blue)}
 .result-card .balls{align-self:stretch;justify-content:center;gap:clamp(3px,1.35vw,7px)}
 .result-card .ball{width:min(12.1vw,50px);height:min(12.1vw,50px);font-size:clamp(15px,4.35vw,20px);font-weight:900}
 .n1{background:#e2b83d;color:#17283e}.n2{background:#236dae}.n3{background:#c94e53}.n4{background:#657185}.n5{background:#218460}
+.result-card.single-game{justify-content:center;align-items:center;text-align:center;padding:20px 14px;gap:14px;background:linear-gradient(180deg,#ffffff 0%,#f5fcf9 100%);border-color:#c6eedf}
+.result-card.single-game .game-list{flex:none;display:flex;flex-direction:column;width:100%;gap:12px}
+.result-card.single-game .game{padding:16px 10px 18px;gap:12px;background:#ffffff;border:1.5px solid #bde9d7;border-radius:18px;box-shadow:0 8px 24px rgba(16,163,127,0.08)}
+.result-card.single-game .set-num{align-self:center;font-size:12px;padding:5px 12px;border-radius:99px;background:#e5f7f0;color:#0b8058}
+.result-card.single-game .ball{width:min(13vw,54px);height:min(13vw,54px);font-size:clamp(16px,4.6vw,22px)}
+.ball.guaranteed{position:relative;box-shadow:0 0 0 3px #f6c445,0 4px 12px rgba(246,196,69,0.34),inset 0 -3px 0 #00000018}
+.ball.guaranteed::after{content:'★';position:absolute;top:-6px;right:-4px;width:17px;height:17px;border-radius:50%;background:#f59e0b;color:#ffffff;font-size:10px;font-weight:900;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,0.22)}
+.single-game-banner{font-size:12.5px;font-weight:800;color:#0b8058;background:#e8f8f1;padding:8px 13px;border-radius:12px;line-height:1.45;width:100%}
+.single-game-legend{font-size:11.5px;color:#637387;margin:0;line-height:1.45}
+.single-game-legend b{color:#d97706}
 .result-actions{flex:none;display:grid;grid-template-columns:1.12fr 1fr;gap:9px;margin-top:11px}
 .result-note{text-align:center;font-size:10.5px;color:#8794a5;margin:9px 0 4px;line-height:1.3}
 
@@ -741,7 +755,7 @@ a{color:var(--blue)}
     </div>
     <div class="card-text">
      <h2 class="card-headline">텍스트로 빼고또</h2>
-     <p class="card-subtext">구매 내역·카톡·동행복권 티켓 텍스트를 붙여넣으면 <strong>최대 5세트 번호를 자동 추출</strong>해 빼드려요.</p>
+     <p class="card-subtext">구매 내역·카톡·동행복권 티켓 텍스트를 붙여넣으면 <strong>번호 세트를 자동 추출</strong>해 빼드려요.</p>
     </div>
     <button class="menu-btn btn-violet" type="button" id="startTextBtn">
      <span>TEXT 입력 시작하기</span>
@@ -772,25 +786,25 @@ a{color:var(--blue)}
   <div class="view-heading">
    <span class="eyebrow eyebrow-violet">STEP 01 · TEXT INPUT</span>
    <h1>복권 텍스트를 붙여넣어 주세요</h1>
-   <p>공백 있는 번호나 붙어있는 숫자(469202441 등)도 최대 5세트까지 자동 추출해요.</p>
+   <p>공백 있는 번호나 붙어있는 숫자(469202441 등)도 최대 15세트까지 자동 추출해요.</p>
   </div>
 
   <div class="text-input-card">
    <div class="text-toolbar">
-    <span class="text-toolbar-label">복사한 내역 또는 번호 입력</span>
+    <span class="text-toolbar-label">복사한 내역 또는 번호 입력 (최대 5,000자)</span>
     <div class="text-toolbar-actions">
      <button type="button" class="chip-btn chip-btn-paste" id="textPasteBtn">📋 붙여넣기</button>
      <button type="button" class="chip-btn" id="textClearBtn">지우기</button>
     </div>
    </div>
-   <textarea id="lottoTextInput" class="text-area" spellcheck="false" autocomplete="off" placeholder="예시)&#10;A: 1 11 27 34 37 40&#10;B: 12 11 15 28 36 45&#10;&#10;또는 동행복권 티켓 보기·카톡·밴드 구매 내역 전체를 그대로 붙여넣으세요!"></textarea>
+   <textarea id="lottoTextInput" class="text-area" maxlength="5000" spellcheck="false" autocomplete="off" placeholder="예시)&#10;A: 1 11 27 34 37 40&#10;B: 12 11 15 28 36 45&#10;&#10;또는 동행복권 티켓 보기·카톡·밴드 구매 내역 전체를 그대로 붙여넣으세요!"></textarea>
   </div>
 
   <div id="textMessage" class="message" role="status" aria-live="polite"></div>
 
   <div class="text-preview-box" id="textPreviewBox">
    <div class="text-preview-head">
-    <span class="text-preview-title" id="textPreviewTitle">추출된 번호 (최대 5세트)</span>
+    <span class="text-preview-title" id="textPreviewTitle">추출된 번호 (최대 15세트)</span>
     <span class="text-preview-stat" id="textPreviewStat">입력 대기 중</span>
    </div>
    <div class="text-preview-empty" id="textPreviewEmpty">
@@ -852,9 +866,11 @@ a{color:var(--blue)}
    </div>
    <button type="button" class="view-source" id="sourceOpenBtn">내 번호 보기 ↗</button>
   </div>
-  <div class="result-card">
+  <div class="result-card" id="resultCard">
    <p class="result-card-title" id="resultCardTitle">빼고또 추천 번호</p>
-   <div class="game-list" id="recommendGames" aria-label="추천 5세트"></div>
+   <div class="single-game-banner" id="singleGameBanner" hidden></div>
+   <div class="game-list" id="recommendGames" aria-label="추천 번호 목록"></div>
+   <p class="single-game-legend" id="singleGameLegend" hidden></p>
   </div>
   <div class="result-actions">
    <button class="primary" type="button" id="rerollBtn">↻ 다시 추천</button>
@@ -879,7 +895,8 @@ const $=id=>document.getElementById(id);
 const video=$('video'), canvas=$('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
 let stream=null,track=null,running=false,starting=false,scanning=false,lastFrame=0,frameNumber=0;
 let games=[],picks=[],available=[],round='',screen='home',requestId=0,dialogFocus=null;
-let revealToken=0,revealTimers=[],currentMode='qr';
+let revealToken=0,revealTimers=[],currentMode='qr',pickStrategy='normal',guaranteedNums=[];
+const MAX_TEXT_CHARS=5000,MAX_TEXT_SETS=15;
 const cameraStage=$('cameraStage'),zoomRange=$('zoomRange'),zoomLabel=$('zoomLabel'),focusStatus=$('focusStatus');
 const touches=new Map();let pinch=null,focusTimer=null,zoom=1,zoomMin=1,zoomMax=3,hardwareZoom=false,zoomQueue=Promise.resolve();
 const qrDetector=('BarcodeDetector' in window)?(()=>{try{return new BarcodeDetector({formats:['qr_code']})}catch{return null}})():null;
@@ -1064,69 +1081,133 @@ function cleanLottoTextNoise(text,stripWinning=true){
  return s;
 }
 
-function parseLottoText(raw,maxSets=5){
- const input=String(raw||'').trim();
- if(!input)return {round:'',games:[],totalFound:0,uniqueFound:0,skippedWinning:false};
+function parseLottoText(raw,maxSets=MAX_TEXT_SETS){
+ const rawStr=String(raw||'');
+ const truncated=rawStr.length>MAX_TEXT_CHARS;
+ const input=rawStr.slice(0,MAX_TEXT_CHARS).trim();
+ if(!input)return {round:'',games:[],totalFound:0,uniqueFound:0,skippedWinning:false,truncated:false,stoppedByCap:false,stoppedByFull:false};
 
  const qrMatch=input.match(/https?:\/\/(?:[\w-]+\.)*dhlottery\.co\.kr\/[^\s)\]]+/i);
  if(qrMatch){
   try{
    const qr=parseQR(qrMatch[0]);
-   return {round:qr.round,games:qr.games.slice(0,maxSets),totalFound:qr.games.length,uniqueFound:qr.games.length,skippedWinning:false};
+   return {round:qr.round,games:qr.games.slice(0,maxSets),totalFound:qr.games.length,uniqueFound:qr.games.length,skippedWinning:false,truncated,stoppedByCap:false,stoppedByFull:false};
   }catch{}
  }
 
  const roundMatch=input.match(/(?:제\s*)?(\d{3,5})\s*회/);
  const parsedRound=roundMatch?roundMatch[1]:'';
+ const hasWinningLine=/당첨\s*번호\s*[:：]?\s*(?:(?:\d{1,2}[ \t,·•\-]+){5}\d{1,2}|\d{6,12})/.test(input);
 
  function extract(stripWinning){
   const cleaned=cleanLottoTextNoise(input,stripWinning);
   const runs=cleaned.match(/\d+(?:[ \t,·•\-]+\d+)*/g)||[];
-  const found=[];
+  const uniqueGames=[];
+  const seen=new Set();
+  const covered=new Set();
+  let totalFound=0,stoppedByCap=false,stoppedByFull=false;
   for(const r of runs){
-   for(const g of parseRunToGames(r))found.push(g);
+   const parsedList=parseRunToGames(r);
+   for(const nums of parsedList){
+    totalFound++;
+    const key=nums.join(',');
+    if(seen.has(key))continue;
+    if(covered.size>=45){stoppedByFull=true;break;}
+    if(uniqueGames.length>=maxSets){stoppedByCap=true;break;}
+    seen.add(key);
+    uniqueGames.push(nums);
+    for(const n of nums)covered.add(n);
+   }
+   if(stoppedByCap||stoppedByFull)break;
   }
-  return found;
+  return {uniqueGames,totalFound,stoppedByCap,stoppedByFull};
  }
 
- let allFound=extract(true);
+ let res=extract(true);
  let skippedWinning=false;
- if(!allFound.length){
-  allFound=extract(false);
+ if(!res.uniqueGames.length){
+  res=extract(false);
  }else{
-  const withWin=extract(false);
-  skippedWinning=withWin.length>allFound.length;
+  skippedWinning=hasWinningLine;
  }
 
- const uniqueGames=[];
- const seen=new Set();
- for(const nums of allFound){
-  const key=nums.join(',');
-  if(!seen.has(key)){seen.add(key);uniqueGames.push(nums);}
- }
- const selected=uniqueGames.slice(0,maxSets).map((nums,i)=>({label:String.fromCharCode(65+i),nums}));
+ const selected=res.uniqueGames.map((nums,i)=>({label:String.fromCharCode(65+i),nums}));
  return {
   round:parsedRound,
   games:selected,
-  totalFound:allFound.length,
-  uniqueFound:uniqueGames.length,
-  skippedWinning
+  totalFound:res.totalFound,
+  uniqueFound:res.uniqueGames.length,
+  skippedWinning,
+  truncated,
+  stoppedByCap:res.stoppedByCap,
+  stoppedByFull:res.stoppedByFull
  };
 }
 
 function randomIndex(n){if(n<=1)return 0;if(!globalThis.crypto?.getRandomValues)return Math.floor(Math.random()*n);const range=2**32,limit=range-(range%n),arr=new Uint32Array(1);let x;do{crypto.getRandomValues(arr);x=arr[0]}while(x>=limit);return x%n;}
 function shuffle(items){for(let i=items.length-1;i>0;i--){const j=randomIndex(i+1);[items[i],items[j]]=[items[j],items[i]]}return items;}
-function ball(n){const c=Math.min(5,Math.ceil(n/10));return `<span class="ball n${c}">${String(n).padStart(2,'0')}</span>`;}
-function gameHTML(label,nums){return `<div class="game"><span class="set-num">${label}</span><div class="balls">${nums.map(ball).join('')}</div></div>`;}
+function ball(n,isGuaranteed=false){const c=Math.min(5,Math.ceil(n/10));return `<span class="ball n${c}${isGuaranteed?' guaranteed':''}">${String(n).padStart(2,'0')}</span>`;}
+function gameHTML(label,nums,guaranteedSet=null){return `<div class="game"><span class="set-num">${label}</span><div class="balls">${nums.map(n=>ball(n,!!(guaranteedSet&&guaranteedSet.has(n)))).join('')}</div></div>`;}
 
 function generate(){
- if(available.length<6){message('남은 번호가 6개 미만이라 추천할 수 없습니다.');return false;}
- const counts=new Map(available.map(n=>[n,0]));picks=[];
- for(let i=0;i<5;i++){
-  const options=shuffle([...available]);options.sort((a,b)=>counts.get(a)-counts.get(b));
-  const selected=options.slice(0,6).sort((a,b)=>a-b);selected.forEach(n=>counts.set(n,counts.get(n)+1));picks.push(selected);
+ const cardEl=$('resultCard');
+ const bannerEl=$('singleGameBanner');
+ const legendEl=$('singleGameLegend');
+
+ if(pickStrategy==='exact6'){
+  const onlySet=[...available].sort((a,b)=>a-b);
+  picks=[onlySet];
+  cardEl.classList.add('single-game');
+  bannerEl.textContent='✨ 39개를 빼고 유일하게 남은 운명의 6개 번호예요!';
+  bannerEl.hidden=false;
+  legendEl.hidden=true;
+  $('recommendGames').innerHTML=gameHTML('운명의 행운 1게임',onlySet,new Set(onlySet));
+  return true;
  }
- $('recommendGames').innerHTML=picks.map((g,i)=>gameHTML(`${i+1}게임`,g)).join('');return true;
+
+ if(pickStrategy==='luckyMix'){
+  const fixed=[...guaranteedNums].sort((a,b)=>a-b);
+  const fixedSet=new Set(fixed);
+  const need=6-fixed.length;
+  const otherPool=Array.from({length:45},(_,i)=>i+1).filter(n=>!fixedSet.has(n));
+  const extras=shuffle(otherPool).slice(0,need);
+  const combined=[...fixed,...extras].sort((a,b)=>a-b);
+  picks=[combined];
+  cardEl.classList.add('single-game');
+  bannerEl.textContent=`✨ 남은 ${fixed.length}개 행운 숫자는 무조건 포함 · 나머지 ${need}개 랜덤`;
+  bannerEl.hidden=false;
+  legendEl.innerHTML=`<b>★</b> 표시가 사용되지 않고 남은 <b>${fixed.length}개 필수 행운 숫자</b>예요!`;
+  legendEl.hidden=false;
+  $('recommendGames').innerHTML=gameHTML('행운의 1게임',combined,fixedSet);
+  return true;
+ }
+
+ cardEl.classList.remove('single-game');
+ bannerEl.hidden=true;
+ legendEl.hidden=true;
+
+ const pool=(pickStrategy==='today'||pickStrategy==='allUsedToday')
+  ?Array.from({length:45},(_,i)=>i+1)
+  :available;
+ if(pool.length<6){message('남은 번호가 6개 미만이라 추천할 수 없습니다.');return false;}
+
+ const counts=new Map(pool.map(n=>[n,0]));
+ const seenKeys=new Set();
+ picks=[];
+ for(let i=0;i<5;i++){
+  let selected=null;
+  for(let attempt=0;attempt<25;attempt++){
+   const options=shuffle([...pool]);
+   options.sort((a,b)=>counts.get(a)-counts.get(b));
+   const cand=options.slice(0,6).sort((a,b)=>a-b);
+   const key=cand.join(',');
+   if(!seenKeys.has(key)||attempt===24){selected=cand;seenKeys.add(key);break;}
+  }
+  selected.forEach(n=>counts.set(n,counts.get(n)+1));
+  picks.push(selected);
+ }
+ $('recommendGames').innerHTML=picks.map((g,i)=>gameHTML(`${i+1}게임`,g)).join('');
+ return true;
 }
 
 function cancelReveal(){revealToken++;for(const id of revealTimers)clearTimeout(id);revealTimers=[];}
@@ -1134,7 +1215,7 @@ function queueReveal(fn,delay,token){revealTimers.push(setTimeout(()=>{if(token=
 
 function renderResultUI(){
   const todayInfo = getTodayInfo();
-  if (currentMode === 'today') {
+  if (pickStrategy === 'today') {
     $('resultEyebrow').textContent = "TODAY'S LUCKY PICK · 오늘의 추천";
     $('resultHeading').textContent = "오늘의 행운 5게임! 🍀";
     $('roundText').textContent = `${todayInfo.fullText} · 오늘의 기운을 가득 담은 조합`;
@@ -1143,6 +1224,35 @@ function renderResultUI(){
     $('rerollBtn').innerHTML = "↻ 오늘 기운 다시 받기";
     $('resultNote').textContent = "오늘의 기운으로 뽑은 추천 번호 · 당첨을 보장하지는 않습니다.";
     $('resultFootnote').textContent = "기분 좋은 행운이 가득한 하루 되세요!";
+  } else if (pickStrategy === 'allUsedToday') {
+    $('resultEyebrow').textContent = "ALL 45 USED · 오늘의 행운 전환";
+    $('resultHeading').textContent = "오늘의 행운 5게임! 🍀";
+    $('roundText').textContent = "1~45 모든 숫자가 사용되어 오늘의 행운 숫자로 추천했어요.";
+    $('resultCardTitle').textContent = "모든 숫자 사용됨 → 오늘의 행운 5게임";
+    $('sourceOpenBtn').hidden = false;
+    $('rerollBtn').innerHTML = "↻ 오늘 기운 다시 받기";
+    $('resultNote').textContent = "45개 번호가 모두 사용되어 오늘의 행운 조합으로 대신 추천해 드렸어요.";
+    $('resultFootnote').textContent = "우측 [내 번호 보기]에서 입력한 45개 전체 현황을 볼 수 있어요.";
+  } else if (pickStrategy === 'exact6') {
+    $('resultEyebrow').textContent = "LUCKY ONE · 유일한 행운 번호";
+    $('resultHeading').textContent = "운명의 행운 1게임! 🍀";
+    $('roundText').textContent = "39개를 제외하고 유일하게 남은 6개 숫자예요.";
+    $('resultCardTitle').textContent = "딱 1세트만 가능한 운명의 조합";
+    $('sourceOpenBtn').hidden = false;
+    $('rerollBtn').innerHTML = "🍀 오늘의 행운 5게임도 보기";
+    $('resultNote').textContent = "남은 숫자가 딱 6개라 억지로 5세트를 복제하지 않고 1세트만 보여드려요.";
+    $('resultFootnote').textContent = "이미 구매한 39개 번호는 하나도 들어가지 않았어요.";
+  } else if (pickStrategy === 'luckyMix') {
+    const remainCnt = guaranteedNums.length;
+    const randCnt = 6 - remainCnt;
+    $('resultEyebrow').textContent = "LUCKY MIX · 남은 숫자 필수 포함";
+    $('resultHeading').textContent = "행운의 1게임 완성! ✨";
+    $('roundText').textContent = `45개 중 ${45 - remainCnt}개 사용 · 남은 ${remainCnt}개 필수 + ${randCnt}개 랜덤`;
+    $('resultCardTitle').textContent = "남은 행운 숫자를 꼭 담은 1세트";
+    $('sourceOpenBtn').hidden = false;
+    $('rerollBtn').innerHTML = `↻ 나머지 ${randCnt}개 다시 뽑기`;
+    $('resultNote').textContent = `남은 숫자가 ${remainCnt}개뿐이라 필수 포함 후 행운의 1게임만 추천해 드려요.`;
+    $('resultFootnote').textContent = `다시 뽑기를 누르면 ★ 표시된 ${remainCnt}개는 유지되고 나머지 ${randCnt}개만 새로 뽑혀요.`;
   } else {
     $('resultEyebrow').textContent = "STEP 02 · REVERSE PICK";
     $('resultHeading').textContent = "이번엔 이 5게임!";
@@ -1159,24 +1269,68 @@ function revealRecommendation(bannedCount,sourceType='qr'){
  cancelReveal();const token=revealToken;
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const isText=sourceType==='text';
- $('processingKicker').textContent = isText ? '텍스트 분석 완료 ✓' : 'QR 인식 완료 ✓';
- $('processingTitle').innerHTML = '산 번호는 싹 빼고,<br>이번엔 새롭게!';
- $('processingSummary').textContent=`기존 번호 ${bannedCount}개를 확인했어요.`;
- $('processingStatus').textContent=isText ? '텍스트 번호 확인 완료' : 'QR 번호 확인 완료';
- $('processingProgress').style.width='8%';
- $('processingHint').textContent='기존 번호와 겹치지 않는 5게임을 만들어요.';
+ let stages=[];
+
+ if(pickStrategy==='allUsedToday'){
+  $('processingKicker').textContent='45개 숫자 모두 사용됨 🍀';
+  $('processingTitle').innerHTML='모든 숫자가 사용되어<br>오늘의 행운 숫자를 뽑아요!';
+  $('processingSummary').textContent='1~45까지 모든 번호가 나와 남은 숫자가 없어요.';
+  $('processingStatus').textContent='45개 전체 숫자 사용 확인 완료';
+  $('processingProgress').style.width='12%';
+  $('processingHint').textContent='대신 오늘의 기운을 담은 행운의 5게임을 준비해요.';
+  stages=[
+   {at:reduced?40:380,percentage:'45%',text:'남은 숫자가 없어 오늘의 행운 모드로 전환 🍀'},
+   {at:reduced?90:980,percentage:'80%',text:'모든 숫자가 사용되어 오늘의 행운 숫자를 뽑고 있어요 ✨'},
+   {at:reduced?130:1520,percentage:'100%',text:'오늘의 행운 5게임 준비 완료!'}
+  ];
+ }else if(pickStrategy==='exact6'){
+  $('processingKicker').textContent='운명의 6개 발견 ✨';
+  $('processingTitle').innerHTML='39개를 싹 빼고,<br>딱 남은 행운의 6개!';
+  $('processingSummary').textContent='기존 39개를 제외하니 유일한 6개 숫자만 남았어요.';
+  $('processingStatus').textContent=isText?'텍스트 번호 39개 제외 완료':'QR 번호 39개 제외 완료';
+  $('processingProgress').style.width='15%';
+  $('processingHint').textContent='유일하게 나올 수 있는 운명의 1게임을 꺼내고 있어요.';
+  stages=[
+   {at:reduced?40:360,percentage:'50%',text:'기존 39개 번호 완벽 제외 완료'},
+   {at:reduced?90:950,percentage:'85%',text:'유일하게 남은 6개 행운 숫자 정리 중 ✨'},
+   {at:reduced?130:1450,percentage:'100%',text:'운명의 행운 1게임 준비 완료!'}
+  ];
+ }else if(pickStrategy==='luckyMix'){
+  const r=guaranteedNums.length,need=6-r;
+  $('processingKicker').textContent='특별한 행운 조합 ✨';
+  $('processingTitle').innerHTML=`남은 ${r}개는 꼭 담고,<br>나머지는 행운 랜덤!`;
+  $('processingSummary').textContent=`45개 중 ${bannedCount}개가 사용되어 남은 ${r}개를 무조건 포함해요.`;
+  $('processingStatus').textContent=`남은 행운 숫자 ${r}개 고정 완료`;
+  $('processingProgress').style.width='15%';
+  $('processingHint').textContent=`남은 ${r}개 + 랜덤 ${need}개로 행운의 1게임을 만들어요.`;
+  stages=[
+   {at:reduced?40:360,percentage:'48%',text:`남은 필수 행운 숫자 ${r}개 고정 완료 ★`},
+   {at:reduced?90:950,percentage:'82%',text:`부족한 ${need}개 행운 랜덤 추첨 중 ✨`},
+   {at:reduced?130:1480,percentage:'100%',text:'특별한 행운 1게임 완성!'}
+  ];
+ }else{
+  $('processingKicker').textContent = isText ? '텍스트 분석 완료 ✓' : 'QR 인식 완료 ✓';
+  $('processingTitle').innerHTML = '산 번호는 싹 빼고,<br>이번엔 새롭게!';
+  $('processingSummary').textContent=`기존 번호 ${bannedCount}개를 확인했어요.`;
+  $('processingStatus').textContent=isText ? '텍스트 번호 확인 완료' : 'QR 번호 확인 완료';
+  $('processingProgress').style.width='8%';
+  $('processingHint').textContent='기존 번호와 겹치지 않는 5게임을 만들어요.';
+  stages=[
+   {at:reduced?40:360,percentage:'42%',text:`기존 ${bannedCount}개 번호 제외 완료`},
+   {at:reduced?90:970,percentage:'78%',text:`남은 ${available.length}개로 5게임 조합 중`},
+   {at:reduced?130:1510,percentage:'100%',text:'새로운 5게임 준비 완료!'}
+  ];
+ }
+
  showScreen('processing');
- const stages=[
-  {at:reduced?40:360,percentage:'42%',text:`기존 ${bannedCount}개 번호 제외 완료`},
-  {at:reduced?90:970,percentage:'78%',text:`남은 ${available.length}개로 5게임 조합 중`},
-  {at:reduced?130:1510,percentage:'100%',text:'새로운 5게임 준비 완료!'}
- ];
  for(const step of stages)queueReveal(()=>{$('processingStatus').textContent=step.text;$('processingProgress').style.width=step.percentage;},step.at,token);
  queueReveal(()=>{if(generate()){renderResultUI();showScreen('result');}},reduced?190:1850,token);
 }
 
 function startTodayMode(){
   currentMode = 'today';
+  pickStrategy = 'today';
+  guaranteedNums = [];
   round = '';
   games = [];
   available = Array.from({length: 45}, (_, i) => i + 1);
@@ -1216,10 +1370,24 @@ function applySourceGames(parsedGames,parsedRound,sourceType){
  if(!parsedGames||!parsedGames.length)throw Error('추출된 로또 번호 세트가 없습니다.');
  const banned=new Set(parsedGames.flatMap(g=>g.nums));
  const remain=Array.from({length:45},(_,i)=>i+1).filter(n=>!banned.has(n));
- if(remain.length<6)throw Error(`제외할 번호가 너무 많아(${banned.size}개) 5세트를 추천할 수 없습니다.`);
  round=parsedRound||'';
  games=parsedGames.map((g,i)=>({label:String.fromCharCode(65+i),nums:g.nums}));
  available=remain;
+
+ if(remain.length===0){
+  pickStrategy='allUsedToday';
+  guaranteedNums=[];
+ }else if(remain.length<=5){
+  pickStrategy='luckyMix';
+  guaranteedNums=[...remain];
+ }else if(remain.length===6){
+  pickStrategy='exact6';
+  guaranteedNums=[...remain];
+ }else{
+  pickStrategy='normal';
+  guaranteedNums=[];
+ }
+
  $('roundText').textContent=`기존 ${banned.size}개 제외 · 남은 ${available.length}개로 추천`;
  const sourceLabel=sourceType==='text'?'텍스트에서 추출한':'QR에서 읽은';
  $('sourceRound').textContent=round?`제 ${round}회 · ${sourceLabel} ${games.length}게임`:`${sourceLabel} ${games.length}게임`;
@@ -1237,12 +1405,12 @@ function applyQR(raw){
 }
 
 function applyText(raw){
- const result=parseLottoText(raw,5);
+ const result=parseLottoText(raw,MAX_TEXT_SETS);
  if(!result.games.length)throw Error('유효한 6개 로또 번호 세트를 찾지 못했습니다.');
  applySourceGames(result.games,result.round,'text');
 }
 
-let textPreviewGames=[],textPreviewMeta={round:'',totalFound:0,uniqueFound:0,skippedWinning:false};
+let textPreviewGames=[],textPreviewMeta={round:'',totalFound:0,uniqueFound:0,skippedWinning:false,truncated:false,stoppedByCap:false,stoppedByFull:false};
 
 function renderTextPreview(){
  const listEl=$('textPreviewList');
@@ -1285,31 +1453,55 @@ function renderTextPreview(){
  ).join('');
 
  const notices=[];
- if(textPreviewMeta.uniqueFound>5){
-  notices.push(`총 ${textPreviewMeta.uniqueFound}세트 중 상위 5세트만 적용했어요.`);
+ if(textPreviewMeta.truncated){
+  notices.push(`긴 텍스트는 앞 ${MAX_TEXT_CHARS.toLocaleString()}자까지만 자동으로 잘라 읽었어요.`);
+ }
+ if(textPreviewMeta.stoppedByFull){
+  notices.push('45개 숫자가 모두 모여 뒤쪽 텍스트는 자동으로 생략했어요.');
+ }else if(textPreviewMeta.stoppedByCap){
+  notices.push(`최대 ${MAX_TEXT_SETS}세트까지만 읽고 뒤쪽은 자동으로 생략했어요.`);
  }
  if(textPreviewMeta.skippedWinning){
   notices.push('당첨번호 줄은 자동으로 건너뛰고 내 게임만 추출했어요.');
  }
+ if(remainCount===0){
+  notices.push('1~45 모든 숫자가 사용되어, 대신 오늘의 행운 숫자 5게임을 뽑아드릴게요!');
+ }else if(remainCount<=5){
+  notices.push(`남은 ${remainCount}개 숫자는 무조건 포함하고, 나머지 ${6-remainCount}개는 랜덤으로 행운 1게임을 만들어 드려요.`);
+ }else if(remainCount===6){
+  notices.push('39개가 제외되어 딱 6개만 남았어요! 유일하게 남은 운명의 행운 1게임을 보여드릴게요.');
+ }
+
  const noticeHtml=notices.length?`<div class="text-preview-notice">💡 ${notices.join(' ')}</div>`:'';
  listEl.innerHTML=rowsHtml+noticeHtml;
 
- if(remainCount<6){
-  statEl.textContent=`제외 ${banned.size}개 · 남은 ${remainCount}개 (부족)`;
-  statEl.className='text-preview-stat warn';
-  textMessage(`제외할 번호가 너무 많아(${banned.size}개) 추천할 수 없어요. 오른쪽 × 버튼으로 세트를 줄여주세요.`);
-  submitBtn.disabled=true;
-  submitLabel.textContent='남은 숫자가 6개 이상 필요해요';
+ submitBtn.disabled=false;
+ if(remainCount===0){
+  statEl.textContent=`${textPreviewGames.length}세트 · 45개 모두 사용됨 🍀`;
+  statEl.className='text-preview-stat lucky';
+  submitLabel.textContent='오늘의 행운 숫자 5게임 뽑기';
+ }else if(remainCount<=5){
+  statEl.textContent=`제외 ${banned.size}개 · 남은 ${remainCount}개 필수 포함 ✨`;
+  statEl.className='text-preview-stat lucky';
+  submitLabel.textContent=`남은 ${remainCount}개 담아 행운 1게임 뽑기`;
+ }else if(remainCount===6){
+  statEl.textContent='제외 39개 · 남은 6개 (운명의 1게임 ✨)';
+  statEl.className='text-preview-stat lucky';
+  submitLabel.textContent='운명의 행운 1게임 확인하기';
  }else{
   statEl.textContent=`${textPreviewGames.length}세트 · 제외 ${banned.size}개 · 남은 ${remainCount}개`;
   statEl.className='text-preview-stat ok';
-  submitBtn.disabled=false;
   submitLabel.textContent=`기존 ${banned.size}개 빼고 5게임 추천받기`;
  }
 }
 
-function refreshTextPreviewFromInput(){
- const res=parseLottoText($('lottoTextInput').value,5);
+function refreshTextPreviewFromInput(forcedTruncated=false){
+ const ta=$('lottoTextInput');
+ const rawVal=ta?ta.value:'';
+ const wasOver=forcedTruncated||rawVal.length>MAX_TEXT_CHARS;
+ if(ta&&rawVal.length>MAX_TEXT_CHARS)ta.value=rawVal.slice(0,MAX_TEXT_CHARS);
+ const res=parseLottoText(rawVal,MAX_TEXT_SETS);
+ if(wasOver)res.truncated=true;
  textPreviewGames=res.games.slice();
  textPreviewMeta=res;
  renderTextPreview();
@@ -1437,6 +1629,8 @@ function returnHome(){
  closeDialogs();
  stopCamera();
  currentMode='';
+ pickStrategy='normal';
+ guaranteedNums=[];
  round='';games=[];picks=[];available=[];
  showScreen('home');
 }
@@ -1485,7 +1679,18 @@ $('todayCard').addEventListener('keydown',e=>{
 });
 
 // TEXT 입력 화면 이벤트
-$('lottoTextInput').addEventListener('input',refreshTextPreviewFromInput);
+let lastPasteTruncated=false;
+$('lottoTextInput').addEventListener('paste',e=>{
+ const clip=e.clipboardData?.getData('text')||'';
+ const ta=$('lottoTextInput');
+ const projected=(ta.value.length-(ta.selectionEnd-ta.selectionStart))+clip.length;
+ lastPasteTruncated=projected>MAX_TEXT_CHARS;
+});
+$('lottoTextInput').addEventListener('input',()=>{
+ const wasTrunc=lastPasteTruncated;
+ lastPasteTruncated=false;
+ refreshTextPreviewFromInput(wasTrunc);
+});
 $('lottoTextInput').addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!$('textSubmitBtn').disabled){
   e.preventDefault();
@@ -1498,8 +1703,9 @@ $('textPasteBtn').addEventListener('click',async()=>{
   if(!navigator.clipboard?.readText)throw Error('clipboard');
   const txt=await navigator.clipboard.readText();
   if(!txt||!txt.trim()){textMessage('클립보드가 비어 있어요. 복권 텍스트를 먼저 복사해 주세요.');return;}
-  $('lottoTextInput').value=txt;
-  refreshTextPreviewFromInput();
+  const over=txt.length>MAX_TEXT_CHARS;
+  $('lottoTextInput').value=over?txt.slice(0,MAX_TEXT_CHARS):txt;
+  refreshTextPreviewFromInput(over);
   if(textPreviewGames.length)textMessage(`클립보드에서 ${textPreviewGames.length}세트를 읽어왔어요!`,'ok');
  }catch{
   $('lottoTextInput').focus();
@@ -1509,7 +1715,7 @@ $('textPasteBtn').addEventListener('click',async()=>{
 $('textClearBtn').addEventListener('click',()=>{
  $('lottoTextInput').value='';
  textPreviewGames=[];
- textPreviewMeta={round:'',totalFound:0,uniqueFound:0,skippedWinning:false};
+ textPreviewMeta={round:'',totalFound:0,uniqueFound:0,skippedWinning:false,truncated:false,stoppedByCap:false,stoppedByFull:false};
  renderTextPreview();
  $('lottoTextInput').focus();
 });
@@ -1546,8 +1752,9 @@ $('pasteBtn').addEventListener('click',applyPasted);
 $('qrText').addEventListener('keydown',e=>{if(e.key==='Enter')applyPasted()});
 
 $('rerollBtn').addEventListener('click',()=>{
- if(currentMode==='today'){
-  available=Array.from({length:45},(_,i)=>i+1);
+ if(pickStrategy==='exact6'){
+  startTodayMode();
+ }else if(pickStrategy==='today'||pickStrategy==='allUsedToday'){
   if(generate())renderResultUI();
  }else{
   generate();
@@ -1556,10 +1763,22 @@ $('rerollBtn').addEventListener('click',()=>{
 
 $('copyBtn').addEventListener('click',async()=>{
  const todayInfo=getTodayInfo();
- const title=currentMode==='today'
-  ?`[빼고또] 오늘의 추천번호 5게임 (${todayInfo.shortText})`
-  :`[빼고또] 추천 5게임 (기존 번호 제외)`;
- const content=`${title}\n${picks.map((p,i)=>`${i+1}게임: ${p.map(n=>String(n).padStart(2,'0')).join(' ')}`).join('\n')}\nhttps://picklotto.vercel.app/`;
+ let content='';
+ if(pickStrategy==='exact6'){
+  const nums=picks[0].map(n=>String(n).padStart(2,'0')).join(' ');
+  content=`[빼고또] 운명의 행운 1게임 (39개 제외 후 유일한 6개)\n행운 1게임: ${nums}\nhttps://picklotto.vercel.app/`;
+ }else if(pickStrategy==='luckyMix'){
+  const nums=picks[0].map(n=>String(n).padStart(2,'0')).join(' ');
+  const fixedStr=guaranteedNums.map(n=>String(n).padStart(2,'0')).join(' ');
+  content=`[빼고또] 행운의 1게임 (남은 ${guaranteedNums.length}개 필수 + ${6-guaranteedNums.length}개 랜덤)\n행운 1게임: ${nums}\n(필수 행운 숫자: ${fixedStr})\nhttps://picklotto.vercel.app/`;
+ }else{
+  const title=pickStrategy==='today'
+   ?`[빼고또] 오늘의 추천번호 5게임 (${todayInfo.shortText})`
+   :pickStrategy==='allUsedToday'
+    ?`[빼고또] 오늘의 행운 5게임 (45개 모두 사용 전환 · ${todayInfo.shortText})`
+    :`[빼고또] 추천 5게임 (기존 번호 제외)`;
+  content=`${title}\n${picks.map((p,i)=>`${i+1}게임: ${p.map(n=>String(n).padStart(2,'0')).join(' ')}`).join('\n')}\nhttps://picklotto.vercel.app/`;
+ }
  const label=$('copyBtn'),old=label.textContent;
  try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(content);else throw Error('fallback');label.textContent='✓ 복사 완료';}
  catch{const area=document.createElement('textarea');area.value=content;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();try{if(!document.execCommand('copy'))throw Error('copy failed');label.textContent='✓ 복사 완료'}catch{label.textContent='복사 실패'}area.remove()}
@@ -1570,13 +1789,15 @@ window.addEventListener('pagehide',stopCamera);
 
 // Public test interface
 window.__lottoAppTest={
+ MAX_TEXT_CHARS,
+ MAX_TEXT_SETS,
  parseQR,
  parseLottoText,
  splitTokensToSixLotto,
  applyQR,
  applyText,
  startTodayMode,
- getState:()=>({round,games,picks,available,screen,currentMode}),
+ getState:()=>({round,games,picks,available,screen,currentMode,pickStrategy,guaranteedNums}),
  resetIntro:()=>{showScreen('home');}
 };
 
